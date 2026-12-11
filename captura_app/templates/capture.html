@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ app_title }}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0b0e17; --surface:#131724; --card:#1a2035; --border:#252d42;
+    --text:#e8ecf5; --muted:#7a8399; --dd:#ff5a3c; --dd-dim:rgba(255,90,60,.14);
+    --ok:#3bb273; --warn:#e8c547; --err:#e84855;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; }
+  .ribbon {
+    background:linear-gradient(90deg, var(--dd), #ff8a3c); color:#0b0e17; text-align:center;
+    padding:6px 10px; font-family:'DM Mono',monospace; font-size:11px; font-weight:700;
+    letter-spacing:1.2px; text-transform:uppercase;
+  }
+  header {
+    background:linear-gradient(135deg,#0d1220,#131724); border-bottom:1px solid var(--border);
+    padding:16px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .header-left { display:flex; align-items:center; gap:14px; }
+  .logo-mark {
+    width:40px; height:40px; border-radius:9px;
+    background:linear-gradient(135deg, var(--dd), #ff8a3c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; color:#0b0e17; font-size:15px; flex-shrink:0;
+  }
+  header h1 { font-family:'Syne',sans-serif; font-size:15px; }
+  header p { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:2px; }
+  .logout-link {
+    font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-decoration:none;
+    border:1px solid var(--border); padding:7px 13px; border-radius:8px;
+  }
+  .logout-link:hover { border-color:var(--dd); color:var(--dd); }
+  .main { max-width:760px; margin:0 auto; padding:26px 20px 60px 20px; }
+  .card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px;
+  }
+  .card h2 {
+    font-family:'Syne',sans-serif; font-size:15px; margin-bottom:4px;
+  }
+  .card .desc { font-size:12px; color:var(--muted); margin-bottom:20px; }
+  .msg-ok, .msg-err, .msg-dup {
+    padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:20px; line-height:1.6;
+  }
+  .msg-ok { background:rgba(59,178,115,.1); border:1px solid rgba(59,178,115,.35); color:#7fe0ab; }
+  .msg-err { background:rgba(232,72,85,.1); border:1px solid rgba(232,72,85,.35); color:#ff8f96; }
+  .msg-dup {
+    background:rgba(232,197,71,.1); border:1px solid rgba(232,197,71,.4); color:#f0d878;
+  }
+  .msg-dup b { color:#fff; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field.full { grid-column:1 / -1; }
+  label {
+    font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  label .req { color:var(--dd); margin-left:3px; }
+  input[type=text], input[type=date], select {
+    background:#0d1220; border:1px solid var(--border); color:var(--text);
+    padding:10px 12px; border-radius:8px; font-size:13px; font-family:'DM Sans',sans-serif;
+    width:100%;
+  }
+  input:focus, select:focus { outline:none; border-color:var(--dd); }
+  input:invalid:not(:placeholder-shown) { border-color:var(--err); }
+  select { cursor:pointer; }
+  .file-drop {
+    border:1.5px dashed var(--border); border-radius:10px; padding:16px; text-align:center;
+    background:#0d1220; cursor:pointer; transition:border-color .15s;
+  }
+  .file-drop:hover { border-color:var(--dd); }
+  .file-drop input { display:none; }
+  .file-drop .fd-label { font-size:12px; color:var(--muted); font-family:'DM Mono',monospace; }
+  .file-drop .fd-name { font-size:12px; color:var(--dd); margin-top:6px; word-break:break-all; }
+  .opt-tag {
+    font-size:9px; color:var(--muted); background:var(--surface); border-radius:5px;
+    padding:1px 6px; margin-left:6px; letter-spacing:.3px;
+  }
+  .divider {
+    font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:2px;
+    color:var(--muted); display:flex; align-items:center; gap:12px; margin:22px 0 14px 0;
+  }
+  .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+  .dup-warning {
+    font-size:11px; color:var(--warn); font-family:'DM Mono',monospace; margin-top:6px; display:none;
+  }
+  button[type=submit] {
+    width:100%; margin-top:20px; background:linear-gradient(135deg, var(--dd), #ff8a3c); border:none;
+    color:#0b0e17; font-weight:700; padding:13px; border-radius:9px; cursor:pointer; font-size:14px;
+  }
+  button[type=submit]:hover { filter:brightness(1.05); }
+  .foot-note {
+    text-align:center; font-size:10px; color:var(--muted); font-family:'DM Mono',monospace;
+    margin-top:18px; opacity:.7; line-height:1.8;
+  }
+  @media (max-width:640px) {
+    .field-row { grid-template-columns:1fr; }
+    header { padding:14px 16px; }
+    .main { padding:18px 12px 50px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ribbon">⬤ Uso exclusivo Distrito Digital — Contiene datos personales sensibles</div>
+
+<header>
+  <div class="header-left">
+    <div class="logo-mark">DD</div>
+    <div>
+      <h1>{{ app_title }}</h1>
+      <p>CAPTURA MANUAL · {{ secciones_por_mun.values() | map('length') | sum }} SECCIONES DISPONIBLES</p>
+    </div>
+  </div>
+  <a class="logout-link" href="/logout">Cerrar sesión ↦</a>
+</header>
+
+<div class="main">
+  <div class="card">
+    <h2>Captura de afiliado</h2>
+    <div class="desc">Todos los campos son obligatorios excepto las fotos de la credencial.</div>
+
+    {% if mensaje %}<div class="msg-ok">✓ {{ mensaje }}</div>{% endif %}
+    {% if error %}<div class="msg-err">⚠ {{ error }}</div>{% endif %}
+    {% if duplicado %}
+    <div class="msg-dup">
+      ⚠ <b>Ya existe una captura con esa clave de elector / CURP:</b><br>
+      {{ duplicado.nombre }} · Sección {{ duplicado.seccion }} ({{ duplicado.municipio }})<br>
+      Capturado el {{ duplicado.fecha_captura[:10] if duplicado.fecha_captura else '—' }}. No se guardó de nuevo para evitar duplicado.
+    </div>
+    {% endif %}
+
+    <form method="post" action="/capturar" enctype="multipart/form-data" id="captura-form">
+
+      <div class="divider">Ubicación electoral</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Municipio<span class="req">*</span></label>
+          <select name="municipio" id="sel-municipio" required onchange="filtrarSecciones()">
+            <option value="">— Selecciona —</option>
+            {% for mid, nombre in municipios.items() %}
+            <option value="{{ mid }}" {% if preselect_municipio and preselect_municipio|string == mid|string %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Sección<span class="req">*</span></label>
+          <select name="seccion" id="sel-seccion" required>
+            <option value="">— Elige municipio primero —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider">Datos personales (según credencial)</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nombre(s)<span class="req">*</span></label>
+          <input type="text" name="nombre" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Apellidos<span class="req">*</span></label>
+          <input type="text" name="apellidos" required autocomplete="off">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Sexo<span class="req">*</span></label>
+          <select name="sexo" required>
+            <option value="">— Selecciona —</option>
+            <option value="H">Hombre</option>
+            <option value="M">Mujer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha de nacimiento<span class="req">*</span></label>
+          <input type="date" name="fecha_nacimiento" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field full">
+          <label>Domicilio<span class="req">*</span></label>
+          <input type="text" name="direccion" required autocomplete="off">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>CURP<span class="req">*</span></label>
+          <input type="text" name="curp" id="curp" required maxlength="18" style="text-transform:uppercase" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Clave de elector<span class="req">*</span></label>
+          <input type="text" name="clave_elector" id="clave_elector" required maxlength="18" style="text-transform:uppercase" autocomplete="off">
+          <div class="dup-warning" id="dup-warning">⚠ Ya existe una captura con este dato</div>
+        </div>
+      </div>
+
+      <div class="divider">Fotografía de la credencial <span class="opt-tag">OPCIONAL</span></div>
+      <div class="field-row">
+        <div class="field">
+          <label>Foto — Frente</label>
+          <div class="file-drop" onclick="document.getElementById('foto_frente').click()">
+            <input type="file" name="foto_frente" id="foto_frente" accept="image/*" capture="environment"
+              onchange="mostrarNombre(this,'nombre-frente')">
+            <div class="fd-label">📷 Tomar foto o subir archivo</div>
+            <div class="fd-name" id="nombre-frente"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Foto — Reverso</label>
+          <div class="file-drop" onclick="document.getElementById('foto_reverso').click()">
+            <input type="file" name="foto_reverso" id="foto_reverso" accept="image/*" capture="environment"
+              onchange="mostrarNombre(this,'nombre-reverso')">
+            <div class="fd-label">📷 Tomar foto o subir archivo</div>
+            <div class="fd-name" id="nombre-reverso"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit">Guardar captura</button>
+    </form>
+
+    <div class="foot-note">
+      Distrito Digital · Documento confidencial · No compartir fuera del equipo autorizado
+    </div>
+  </div>
+</div>
+
+<script>
+const SECCIONES_POR_MUN = {{ secciones_por_mun | tojson }};
+const PRESELECT_SECCION = {{ (preselect_seccion or '') | tojson }};
+
+function filtrarSecciones() {
+  const mun = document.getElementById('sel-municipio').value;
+  const dd = document.getElementById('sel-seccion');
+  dd.innerHTML = '';
+  if(!mun || !SECCIONES_POR_MUN[mun]) {
+    dd.innerHTML = '<option value="">— Elige municipio primero —</option>';
+    return;
+  }
+  dd.innerHTML = '<option value="">— Selecciona —</option>';
+  SECCIONES_POR_MUN[mun].forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = 'Sección ' + s;
+    if(PRESELECT_SECCION && String(PRESELECT_SECCION) === String(s)) opt.selected = true;
+    dd.appendChild(opt);
+  });
+}
+
+function mostrarNombre(input, targetId) {
+  const el = document.getElementById(targetId);
+  el.textContent = input.files.length ? input.files[0].name : '';
+}
+
+// Al cargar: si ya había municipio preseleccionado (tras guardar), poblar secciones
+window.addEventListener('DOMContentLoaded', ()=>{
+  if(document.getElementById('sel-municipio').value) filtrarSecciones();
+
+  // Chequeo en vivo de duplicado por clave de elector (sin recargar la página)
+  const claveInput = document.getElementById('clave_elector');
+  const warn = document.getElementById('dup-warning');
+  let timeoutId;
+  claveInput.addEventListener('input', ()=>{
+    clearTimeout(timeoutId);
+    const val = claveInput.value.trim();
+    if(val.length < 5) { warn.style.display='none'; return; }
+    timeoutId = setTimeout(async ()=>{
+      try {
+        const res = await fetch('/api/existe?clave_elector=' + encodeURIComponent(val));
+        const data = await res.json();
+        warn.style.display = data.existe ? 'block' : 'none';
+        if(data.existe) warn.textContent = '⚠ Ya capturado: ' + data.nombre + ' (Sección ' + data.seccion + ')';
+      } catch(e) { /* silencioso */ }
+    }, 450);
+  });
+
+  // Tras guardar exitosamente, limpiar campos de datos personales
+  // (mantiene municipio/sección seleccionados para seguir capturando en la misma sección)
+  {% if mensaje %}
+  document.querySelectorAll('#captura-form input[type=text], #captura-form input[type=date], #captura-form select[name=sexo]').forEach(el=>{ el.value=''; });
+  document.getElementById('nombre-frente').textContent = '';
+  document.getElementById('nombre-reverso').textContent = '';
+  document.getElementById('foto_frente').value = '';
+  document.getElementById('foto_reverso').value = '';
+  {% endif %}
+});
+</script>
+</body>
+</html>

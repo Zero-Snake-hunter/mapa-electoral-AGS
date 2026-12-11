@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ app_title }}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0b0e17; --card:#1a2035; --border:#252d42; --text:#e8ecf5; --muted:#7a8399;
+    --dd:#ff5a3c;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+  }
+  .login-box {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:36px 32px; width:340px; max-width:90vw;
+  }
+  .logo-mark {
+    width:48px; height:48px; border-radius:10px; margin:0 auto 18px auto;
+    background:linear-gradient(135deg, var(--dd), #ff8a3c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; color:#0b0e17; font-size:17px;
+  }
+  h1 { font-family:'Syne',sans-serif; font-size:15px; text-align:center; margin-bottom:6px; }
+  .sub { text-align:center; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace;
+    margin-bottom:24px; letter-spacing:.5px; }
+  label { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase;
+    letter-spacing:1px; display:block; margin-bottom:8px; }
+  input[type=password] {
+    width:100%; background:#0d1220; border:1px solid var(--border); color:var(--text);
+    padding:11px 14px; border-radius:8px; font-size:14px; margin-bottom:18px;
+  }
+  input[type=password]:focus { outline:none; border-color:var(--dd); }
+  button {
+    width:100%; background:linear-gradient(135deg, var(--dd), #ff8a3c); border:none;
+    color:#0b0e17; font-weight:700; padding:12px; border-radius:8px; cursor:pointer;
+    font-size:14px; font-family:'DM Sans',sans-serif;
+  }
+  .error { background:rgba(232,72,85,.1); border:1px solid rgba(232,72,85,.3); color:#ff8080;
+    font-size:12px; padding:9px 12px; border-radius:8px; margin-bottom:16px; text-align:center; }
+  .foot { text-align:center; font-size:10px; color:var(--muted); font-family:'DM Mono',monospace;
+    margin-top:20px; opacity:.7; }
+</style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo-mark">DD</div>
+    <h1>{{ app_title }}</h1>
+    <div class="sub">ACCESO RESTRINGIDO · USO EXCLUSIVO INTERNO</div>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <label>Contraseña</label>
+      <input type="password" name="password" autofocus required>
+      <button type="submit">Entrar</button>
+    </form>
+    <div class="foot">Distrito Digital · Documento confidencial</div>
+  </div>
+</body>
+</html>

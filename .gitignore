@@ -1,0 +1,19 @@
+# Datos fuente y salidas intermedias (se regeneran con pipeline/; el shapefile del INE se descarga aparte)
+datos/
+
+# Secretos y entornos
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Cualquier dato personal capturado: NUNCA al repositorio
+*.csv
+*.xlsx
+dump/
+exportaciones/

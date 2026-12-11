@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Electoral · Estado de Aguascalientes — Distrito Digital</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0b0e17;
+    --surface: #131724;
+    --card: #1a2035;
+    --border: #252d42;
+    --accent: #e8c547;
+    --accent2: #4d9de0;
+    --accent3: #e84855;
+    --accent4: #3bb273;
+    --text: #e8ecf5;
+    --muted: #7a8399;
+    --dd-primary: #ff5a3c;
+    --dd-primary-dim: rgba(255,90,60,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* EXCLUSIVE RIBBON */
+  .exclusive-ribbon {
+    background: linear-gradient(90deg, var(--dd-primary) 0%, #ff8a3c 100%);
+    color: #0b0e17;
+    text-align: center;
+    padding: 6px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1220 0%, #131724 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-mark {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--dd-primary), #ff8a3c);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: #0b0e17;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--text);
+  }
+  header p { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+  .header-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .dd-brand-badge {
+    display:flex; align-items:center; gap:8px;
+    background: var(--dd-primary-dim);
+    border: 1px solid rgba(255,90,60,0.35);
+    color: var(--dd-primary);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .dd-brand-badge a { color: var(--dd-primary); text-decoration: none; }
+  .dd-brand-badge a:hover { text-decoration: underline; }
+  .badge {
+    background: rgba(232,197,71,0.12);
+    border: 1px solid rgba(232,197,71,0.3);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .seccion-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    min-width: 180px;
+    transition: border-color 0.2s;
+  }
+  .seccion-select:focus { outline: none; border-color: var(--dd-primary); }
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--dd-primary); color: var(--dd-primary); }
+  .toggle-chip {
+    display:flex; align-items:center; gap:6px;
+    font-size: 12px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-chip input { accent-color: var(--dd-primary); cursor:pointer; }
+  .filter-info {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  #active-seccion { color: var(--dd-primary); font-weight: 600; }
+
+  /* MAIN LAYOUT */
+  .main { padding: 24px 32px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: rgba(255,90,60,0.35); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--kpi-color, var(--dd-primary));
+    opacity: 0.8;
+  }
+  .kpi-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .section-divider {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* MAPA */
+  .map-wrap { display:grid; grid-template-columns:1fr 300px; gap:16px; align-items:start; }
+  #mapa { width:100%; height:600px; border-radius:10px; background:#0b0e17; }
+  .leaflet-container { background:#0d1220 !important; }
+  .map-tooltip {
+    background:#151c2e !important; border:1px solid #252d42 !important;
+    color:#e8ecf5 !important; font-family:'DM Mono',monospace !important;
+    font-size:11px !important; padding:7px 11px !important;
+    border-radius:6px !important; box-shadow:0 4px 20px rgba(0,0,0,.6) !important;
+    white-space:nowrap; pointer-events:none; line-height:1.6;
+  }
+  .colonias-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; overflow:hidden; display:flex; flex-direction:column; max-height:600px;
+  }
+  .colonias-head {
+    padding:13px 16px; border-bottom:1px solid var(--border);
+    font-family:'Syne',sans-serif; font-size:12px; font-weight:700; color:var(--text);
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;
+  }
+  .col-sec-badge {
+    font-family:'DM Mono',monospace; font-size:10px; color:var(--dd-primary);
+    background:var(--dd-primary-dim); border-radius:8px; padding:2px 8px;
+  }
+  .col-count-badge {
+    font-family:'DM Mono',monospace; font-size:10px; color:var(--muted);
+    background:var(--surface); border-radius:8px; padding:2px 8px;
+  }
+  .colonias-list { overflow-y:auto; flex:1; }
+  .col-item {
+    padding:8px 16px; font-size:12px; color:var(--muted);
+    border-bottom:1px solid rgba(255,255,255,.03);
+    display:flex; align-items:center; gap:9px;
+    transition:background .12s, color .12s;
+  }
+  .col-item:hover { background:rgba(255,90,60,.06); color:var(--text); }
+  .col-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .col-tipo {
+    font-size:9px; font-family:'DM Mono',monospace; margin-left:auto;
+    padding:1px 6px; border-radius:3px; background:var(--surface);
+    color:var(--muted); white-space:nowrap; flex-shrink:0; letter-spacing:.3px;
+  }
+  .col-empty { padding:32px 16px; color:var(--muted); font-size:12px;
+    font-family:'DM Mono',monospace; text-align:center; line-height:2; opacity:.7; }
+  .street-label {
+    background: transparent !important; border:none !important; box-shadow:none !important;
+    color: rgba(232,236,245,0.55) !important;
+    font-family:'DM Mono',monospace !important; font-size:10px !important;
+    letter-spacing:.4px; white-space:nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.7);
+    pointer-events:none;
+  }
+  .street-label::before { display:none !important; }
+  .calles-section {
+    padding:10px 16px; border-top:1px solid var(--border);
+    background: rgba(255,255,255,.015);
+  }
+  .calles-title {
+    font-size:9px; text-transform:uppercase; letter-spacing:1.2px;
+    color:var(--muted); font-family:'DM Mono',monospace; margin-bottom:8px;
+  }
+  .calles-title { margin-bottom:10px; }
+  #calles-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .calle-chip {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; color:#9fc4e8; background:rgba(111,168,220,.08);
+    border:1px solid rgba(111,168,220,.25); border-radius:8px;
+    padding:8px 12px; line-height:1.3;
+    text-decoration:none; cursor:pointer;
+    -webkit-tap-highlight-color: rgba(111,168,220,.3);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .calle-chip:hover, .calle-chip:active {
+    background:rgba(111,168,220,.18); border-color:rgba(111,168,220,.5); color:#c9e2f7;
+  }
+  .calle-chip::before { content:'📍'; font-size:10px; opacity:.8; }
+  @media (max-width:900px) {
+    .calle-chip { padding:10px 14px; font-size:13px; }
+  }
+  .col-link {
+    color:inherit; text-decoration:none; flex:1; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    transition:color .12s;
+  }
+  .col-link:hover { color:#ff8a3c; text-decoration:underline; text-underline-offset:3px; }
+  .map-legend-bar {
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    font-size:11px; font-family:'DM Mono',monospace; color:var(--muted); margin-bottom:4px;
+  }
+  .leg-item { display:flex; align-items:center; gap:5px; }
+  .leg-box { width:14px; height:9px; border-radius:2px; flex-shrink:0; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer .foot-brand {
+    display:flex; align-items:center; gap:10px;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:13px; color: var(--text);
+  }
+  footer .foot-brand span { color: var(--dd-primary); }
+  footer .foot-meta {
+    font-size: 10px; color: var(--muted); font-family:'DM Mono',monospace; text-align:right;
+  }
+  footer .foot-meta a { color: var(--muted); text-decoration:none; }
+  footer .foot-meta a:hover { color: var(--dd-primary); text-decoration:underline; }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .map-wrap { grid-template-columns: 1fr; }
+    #mapa { height:420px; }
+    .colonias-card { max-height:320px; }
+    .main { padding: 16px; }
+    header { padding: 14px 16px; }
+    .filter-bar { padding: 10px 16px; }
+    footer { padding: 14px 16px; flex-direction: column; align-items: flex-start; }
+    footer .foot-meta { text-align: left; }
+  }
+
+  .mun-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    min-width: 200px;
+  }
+  .mun-select:focus { outline: none; border-color: var(--dd-primary); }
+  .mun-legend { display:flex; flex-wrap:wrap; gap:8px; }
+  .mun-chip {
+    display:flex; align-items:center; gap:6px;
+    font-size:10px; font-family:'DM Mono',monospace; color:var(--muted);
+    background:var(--card); border:1px solid var(--border);
+    padding:3px 9px; border-radius:12px;
+  }
+  .mun-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+
+<body>
+
+<div class="exclusive-ribbon">⬤ Uso exclusivo Distrito Digital — Documento interno de análisis territorial</div>
+
+<header>
+  <div class="header-left">
+    <div class="logo-mark">DD</div>
+    <div>
+      <h1>Mapa Electoral Interactivo · Estado de Aguascalientes</h1>
+      <p>736 SECCIONES · 11 MUNICIPIOS · MARCO GEOGRÁFICO SECCIONAL INE 2024</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="dd-brand-badge">🔒 <a href="https://distrito.digital" target="_blank" rel="noopener">distrito.digital</a></div>
+    <div class="badge" id="active-seccion">Sin sección seleccionada</div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Municipio</span>
+  <select class="mun-select" id="mun-filter" onchange="onMunChange()">
+    <option value="all">— Todos los municipios —</option>
+  </select>
+  <span class="filter-label">Sección</span>
+  <select class="seccion-select" id="seccion-filter" onchange="applyFilter()">
+    <option value="all">— Todas —</option>
+  </select>
+  <label class="toggle-chip"><input type="checkbox" id="chk-mancha" checked onchange="toggleLayer('mancha')"> Mancha urbana</label>
+  <label class="toggle-chip"><input type="checkbox" id="chk-vialidad" checked onchange="toggleLayer('vialidad')"> Avenidas principales</label>
+  <label class="toggle-chip"><input type="checkbox" id="chk-colonias" onchange="toggleLayer('colonias')"> Límites de colonias</label>
+  <button class="btn-reset" onclick="resetFilter()">↺ Reiniciar</button>
+  <span class="filter-info">DF: <span id="info-df">—</span> · DL: <span id="info-dl">—</span> · Municipio: <span id="info-mun">—</span></span>
+</div>
+
+<div class="main">
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--kpi-color:#ff5a3c">
+      <div class="kpi-label">Secciones electorales</div>
+      <div class="kpi-value">736</div>
+      <div class="kpi-sub">Estado de Aguascalientes</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#4d9de0">
+      <div class="kpi-label">Municipios</div>
+      <div class="kpi-value">11</div>
+      <div class="kpi-sub">Capital + 10 municipios</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#3bb273">
+      <div class="kpi-label">Distritos federales</div>
+      <div class="kpi-value">3</div>
+      <div class="kpi-sub">Distritos 1, 2 y 3</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#e8c547">
+      <div class="kpi-label">Distritos locales</div>
+      <div class="kpi-value">18</div>
+      <div class="kpi-sub">Del 1 al 18</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:#a78bfa">
+      <div class="kpi-label">Colonias registradas</div>
+      <div class="kpi-value">1,265</div>
+      <div class="kpi-sub">En todo el estado</div>
+    </div>
+  </div>
+
+  <div class="section-divider">DIVISIÓN POR MUNICIPIO</div>
+  <div class="mun-legend" id="mun-legend"></div>
+
+  <div class="section-divider">MAPA DE SECCIONES ELECTORALES</div>
+
+  <div class="map-wrap">
+    <div>
+      <div class="map-legend-bar">
+        <div class="leg-item"><span class="leg-box" style="background:#3bb273;opacity:.5"></span> Mancha urbana</div>
+        <div class="leg-item"><span class="leg-box" style="background:transparent;border-top:2px solid #6fa8dc"></span> Avenidas principales</div>
+        <div class="leg-item"><span class="leg-box" style="background:#e8c547;opacity:.7;border:1px dashed #e8c547"></span> Límite estatal</div>
+        <div class="leg-item"><span class="leg-box" style="background:transparent;border:1px dashed #7a8399"></span> Límite municipal</div>
+      </div>
+      <div id="mapa"></div>
+    </div>
+    <div class="colonias-card">
+      <div class="colonias-head">
+        <span>Colonias en sección</span>
+        <div style="display:flex;gap:6px;">
+          <span class="col-sec-badge" id="col-sec-badge">— elige sección —</span>
+          <span class="col-count-badge" id="col-count-badge" style="display:none;"></span>
+        </div>
+      </div>
+      <div class="colonias-list" id="colonias-list">
+        <div class="col-empty">↑ Haz clic en una sección<br>del mapa para ver<br>sus colonias registradas</div>
+      </div>
+      <div class="calles-section" id="calles-section" style="display:none;">
+        <div class="calles-title">Calles colindantes</div>
+        <div id="calles-chips"></div>
+      </div>
+      <div id="captura-link-wrap" style="display:none; padding:12px 16px; border-top:1px solid var(--border);">
+        <a id="captura-link" href="#" target="_blank" rel="noopener" style="
+          display:flex; align-items:center; justify-content:center; gap:8px;
+          background:var(--dd-primary-dim); border:1px solid rgba(255,90,60,.4);
+          color:var(--dd-primary); text-decoration:none; font-size:12px; font-weight:600;
+          padding:10px 14px; border-radius:8px; font-family:'DM Mono',monospace;
+        ">🗂️ Ver capturas de esta sección</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="foot-brand">Distrito<span>Digital</span></div>
+  <div class="foot-meta">
+    Fuente de datos: INE — Marco Geográfico Seccional 2024 · Uso exclusivo interno<br>
+    <a href="https://distrito.digital" target="_blank" rel="noopener">distrito.digital</a> · Aguascalientes, México
+  </div>
+</footer>
+
+<script>
+const GEO = __GEO_JSON__;
+
+// URL de la app privada de captura de afiliados (login requerido).
+// Déjala vacía ("") mientras no la hayas desplegado - el botón simplemente no aparecerá.
+// Una vez desplegada, pon aquí tu URL real, ej: "https://captura.distrito.digital"
+const CAPTURA_APP_URL = "";
+
+const CLASIF_LABEL = {'1':'Colonia','2':'Fracc.','3':'U.Hab.','4':'Pueblo','5':'Ejido','6':'Ranchería','7':'Localidad','8':'Barrio','9':'Cond.','0':'Localidad'};
+const DOT_COLORS = ['#ff5a3c','#4d9de0','#3bb273','#e8c547','#a78bfa','#38bdf8','#fb923c','#34d399','#f472b6','#facc15','#64748b','#06b6d4','#84cc16','#cc2936'];
+const MUN_COLORS = ['#ff5a3c','#4d9de0','#3bb273','#e8c547','#a78bfa','#38bdf8','#fb923c','#34d399','#f472b6','#facc15','#22d3ee'];
+
+const MUN_NOMBRE = {};
+GEO.municipios.forEach(m=>MUN_NOMBRE[m.mun]=m.nombre);
+function munColor(mun){ return MUN_COLORS[(mun-1) % MUN_COLORS.length]; }
+
+let map, lyrSec, lyrMun, lyrEnt, lyrMancha, lyrColonia, lyrVialidad, lyrStreetLabels;
+let streetLabels = [];
+let selSec = null, selMun = 'all';
+const STREET_LABEL_MIN_ZOOM = 14;
+
+function updateStreetLabels() {
+  if(!map || !lyrStreetLabels) return;
+  if(map.getZoom() >= STREET_LABEL_MIN_ZOOM) {
+    if(!map.hasLayer(lyrStreetLabels)) lyrStreetLabels.addTo(map);
+  } else {
+    if(map.hasLayer(lyrStreetLabels)) map.removeLayer(lyrStreetLabels);
+  }
+}
+
+function poblarSelects() {
+  const munDd = document.getElementById('mun-filter');
+  GEO.municipios.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).forEach(m=>{
+    const opt = document.createElement('option');
+    opt.value = m.mun; opt.textContent = m.nombre;
+    munDd.appendChild(opt);
+  });
+  poblarSeccionSelect('all');
+
+  const leg = document.getElementById('mun-legend');
+  leg.innerHTML = GEO.municipios.slice().sort((a,b)=>a.mun-b.mun).map(m=>{
+    const n = GEO.secciones.filter(s=>s.mun===m.mun).length;
+    return '<div class="mun-chip"><span class="mun-dot" style="background:'+munColor(m.mun)+'"></span>'+m.nombre+' ('+n+')</div>';
+  }).join('');
+}
+
+function poblarSeccionSelect(mun) {
+  const dd = document.getElementById('seccion-filter');
+  dd.innerHTML = '<option value="all">— Todas —</option>';
+  let secs = GEO.secciones;
+  if(mun !== 'all') secs = secs.filter(s=>s.mun == mun);
+  secs = secs.slice().sort((a,b)=>a.sec-b.sec);
+  secs.forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s.sec; opt.textContent = 'Sección ' + s.sec;
+    dd.appendChild(opt);
+  });
+}
+
+function initMap() {
+  map = L.map('mapa', { center:[21.88,-102.29], zoom:9, attributionControl:false, zoomControl:true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',
+    { maxZoom:19, subdomains:'abcd' }).addTo(map);
+  drawAll();
+  const bounds = L.latLngBounds(GEO.secciones.flatMap(s=>s.rings[0].map(p=>[p[1],p[0]])));
+  map.fitBounds(bounds, {padding:[20,20]});
+}
+
+const gp = rings => ({ type:'Polygon', coordinates: rings });
+
+function drawAll() {
+  // Límite estatal
+  lyrEnt = L.geoJSON(null,{style:{color:'#e8c547',weight:2.5,fillOpacity:0,dashArray:'8,5'}}).addTo(map);
+  GEO.entidad.forEach(f=>lyrEnt.addData({type:'Feature',geometry:gp(f.rings)}));
+
+  // Límites municipales
+  lyrMun = L.geoJSON(null,{
+    style: ft => ({color: munColor(ft.properties.mun), weight:1.5, fillOpacity:0, dashArray:'4,4'}),
+    onEachFeature:(ft,l)=>l.bindTooltip(`<b>${ft.properties.nombre}</b>`,{sticky:true,className:'map-tooltip'})
+  }).addTo(map);
+  GEO.municipios.forEach(f=>lyrMun.addData({type:'Feature',properties:{mun:f.mun,nombre:f.nombre},geometry:gp(f.rings)}));
+
+  // Mancha urbana
+  lyrMancha = L.geoJSON(null,{style:{color:'#3bb273',weight:1,fillColor:'#3bb273',fillOpacity:.08,dashArray:'3,4'}}).addTo(map);
+  GEO.mancha.forEach(f=>lyrMancha.addData({type:'Feature',geometry:gp(f.rings)}));
+
+  // Avenidas principales / autopistas (referencia visual)
+  lyrVialidad = L.geoJSON(null,{
+    style: ft => ft.properties.tipo==='autopista'
+      ? {color:'#f2c14e', weight:2, opacity:.55, dashArray:'1,5'}
+      : {color:'#6fa8dc', weight:1.1, opacity:.4},
+    onEachFeature:(ft,l)=>{
+      if(ft.properties.nombre) {
+        l.bindTooltip(ft.properties.nombre,{sticky:true,className:'map-tooltip'});
+        const mid = l.getBounds().getCenter();
+        const lbl = L.marker(mid, {
+          icon: L.divIcon({className:'', html:'<div style="transform:translate(-50%,-50%);"><span class="street-label">'+ft.properties.nombre+'</span></div>', iconSize:[0,0]}),
+          interactive:false
+        });
+        streetLabels.push(lbl);
+      }
+    }
+  }).addTo(map);
+  GEO.vialidad.forEach(f=>lyrVialidad.addData({type:'Feature',properties:{nombre:f.nombre,tipo:f.tipo},geometry:{type:'LineString',coordinates:f.path}}));
+  lyrStreetLabels = L.layerGroup(streetLabels);
+  map.on('zoomend', updateStreetLabels);
+  updateStreetLabels();
+
+  // Límites de colonias (oculto por defecto)
+  lyrColonia = L.geoJSON(null,{
+    style:{color:'#ff7c43',weight:1,fillColor:'#ff7c43',fillOpacity:.06},
+    onEachFeature:(ft,l)=>l.bindTooltip(`<b>${ft.properties.nombre}</b>`,{sticky:true,className:'map-tooltip'})
+  });
+  GEO.colonias.forEach(f=>lyrColonia.addData({type:'Feature',properties:{nombre:f.nombre},geometry:gp(f.rings)}));
+
+  // Secciones electorales (coloreadas por municipio)
+  lyrSec = L.geoJSON(null,{
+    style: ft=>secStyle(ft.properties.sec, ft.properties.mun),
+    onEachFeature:(ft,layer)=>{
+      const s=ft.properties.sec, mun=ft.properties.mun, df=ft.properties.df, dl=ft.properties.dl, nC=ft.properties.nCols||0;
+      const tip = `<b>Sección ${s}</b> · ${MUN_NOMBRE[mun]}<br>Distrito Federal: ${df} &nbsp;·&nbsp; Distrito Local: ${dl}`
+        + (nC?`<br><span style="color:#ff5a3c99">${nC} colonia${nC>1?'s':''} registrada${nC>1?'s':''}</span>`:'<br><span style="color:#7a8399">Sin colonias registradas</span>');
+      layer.bindTooltip(tip,{sticky:true,className:'map-tooltip'});
+      layer.on('click',()=>clickSec(s, mun));
+    }
+  }).addTo(map);
+  GEO.secciones.forEach(s=>lyrSec.addData({
+    type:'Feature',
+    properties:{sec:s.sec, mun:s.mun, df:s.df, dl:s.dl, nCols:(s.colonias||[]).length},
+    geometry:gp(s.rings)
+  }));
+}
+
+function secStyle(sec, mun) {
+  const on = selSec && selSec===sec;
+  const base = munColor(mun);
+  return { color: on?'#ffffff':base, weight:on?3:1,
+            fillColor: base, fillOpacity: on?.55:.22 };
+}
+
+function toggleLayer(name) {
+  if(name==='mancha') {
+    const chk = document.getElementById('chk-mancha').checked;
+    if(chk) map.addLayer(lyrMancha); else map.removeLayer(lyrMancha);
+  }
+  if(name==='colonias') {
+    const chk = document.getElementById('chk-colonias').checked;
+    if(chk) map.addLayer(lyrColonia); else map.removeLayer(lyrColonia);
+  }
+  if(name==='vialidad') {
+    const chk = document.getElementById('chk-vialidad').checked;
+    if(chk) { map.addLayer(lyrVialidad); updateStreetLabels(); }
+    else { map.removeLayer(lyrVialidad); map.removeLayer(lyrStreetLabels); }
+  }
+}
+
+function clickSec(sec, mun) {
+  selSec = sec;
+  lyrSec.eachLayer(l=>{
+    l.setStyle(secStyle(l.feature.properties.sec, l.feature.properties.mun));
+    if(l.feature.properties.sec===sec && l.feature.properties.mun===mun) {
+      l.bringToFront(); map.fitBounds(l.getBounds(),{padding:[60,60]});
+    }
+  });
+  const ddSec = document.getElementById('seccion-filter');
+  const ddMun = document.getElementById('mun-filter');
+  if(ddMun.value != mun) { ddMun.value = mun; poblarSeccionSelect(mun); }
+  if(ddSec) ddSec.value = sec;
+  const sf = GEO.secciones.find(s=>s.sec==sec && s.mun==mun);
+  document.getElementById('active-seccion').textContent = 'Sección ' + sec;
+  document.getElementById('info-df').textContent = sf ? sf.df : '—';
+  document.getElementById('info-dl').textContent = sf ? sf.dl : '—';
+  document.getElementById('info-mun').textContent = MUN_NOMBRE[mun] || '—';
+  renderColonias(sec, mun);
+  updateCapturaLink(sec, mun);
+}
+
+function updateCapturaLink(sec, mun) {
+  const wrap = document.getElementById('captura-link-wrap');
+  const link = document.getElementById('captura-link');
+  if(!CAPTURA_APP_URL || !sec) { wrap.style.display = 'none'; return; }
+  link.href = CAPTURA_APP_URL.replace(/\/$/,'') + '/seccion/' + mun + '/' + sec;
+  wrap.style.display = '';
+}
+
+function coloniaGmapsUrl(nombre, mun) {
+  const q = encodeURIComponent(nombre + ', ' + (MUN_NOMBRE[mun]||'') + ', Aguascalientes, México');
+  return 'https://www.google.com/maps/search/' + q;
+}
+
+function renderColonias(sec, mun) {
+  const badge = document.getElementById('col-sec-badge');
+  const countBadge = document.getElementById('col-count-badge');
+  badge.textContent = sec ? ('Sección ' + sec) : '— elige sección —';
+  const sf = GEO.secciones.find(s=>s.sec==sec && s.mun==mun);
+  const list = document.getElementById('colonias-list');
+  if(!sf || !sf.colonias || !sf.colonias.length) {
+    countBadge.style.display = 'none';
+    list.innerHTML = '<div class="col-empty">Sin colonias registradas<br>en esta sección</div>';
+  } else {
+    const cols = sf.colonias;
+    countBadge.textContent = cols.length + (cols.length==1?' registro':' registros');
+    countBadge.style.display = '';
+    list.innerHTML = cols.map(function(c,i){
+      return '<div class="col-item">'
+        +'<div class="col-dot" style="background:'+DOT_COLORS[i%DOT_COLORS.length]+'"></div>'
+        +'<a class="col-link" href="'+coloniaGmapsUrl(c.nombre, mun)+'" target="_blank" rel="noopener">'+c.nombre+'</a>'
+        +'<span class="col-tipo">'+(CLASIF_LABEL[c.clasif]||'Colonia')+'</span>'
+        +'</div>';
+    }).join('');
+  }
+
+  const callesSec = document.getElementById('calles-section');
+  const chips = document.getElementById('calles-chips');
+  if(sf && sf.calles && sf.calles.length) {
+    callesSec.style.display = '';
+    chips.innerHTML = sf.calles.map(c=>'<a class="calle-chip" href="'+coloniaGmapsUrl(c, mun)+'" target="_blank" rel="noopener">'+c+'</a>').join('');
+  } else {
+    callesSec.style.display = 'none';
+  }
+}
+
+function onMunChange() {
+  const mun = document.getElementById('mun-filter').value;
+  selMun = mun;
+  poblarSeccionSelect(mun);
+  document.getElementById('seccion-filter').value = 'all';
+  if(mun === 'all') {
+    const bounds = L.latLngBounds(GEO.secciones.flatMap(s=>s.rings[0].map(p=>[p[1],p[0]])));
+    map.fitBounds(bounds, {padding:[20,20]});
+  } else {
+    const secsMun = GEO.secciones.filter(s=>s.mun==mun);
+    const bounds = L.latLngBounds(secsMun.flatMap(s=>s.rings[0].map(p=>[p[1],p[0]])));
+    map.fitBounds(bounds, {padding:[30,30]});
+  }
+  selSec = null;
+  lyrSec.eachLayer(l=>l.setStyle(secStyle(l.feature.properties.sec, l.feature.properties.mun)));
+  document.getElementById('active-seccion').textContent = 'Sin sección seleccionada';
+  document.getElementById('info-df').textContent = '—';
+  document.getElementById('info-dl').textContent = '—';
+  document.getElementById('info-mun').textContent = mun==='all' ? '—' : MUN_NOMBRE[mun];
+  document.getElementById('col-sec-badge').textContent = '— elige sección —';
+  document.getElementById('col-count-badge').style.display = 'none';
+  document.getElementById('colonias-list').innerHTML = '<div class="col-empty">↑ Haz clic en una sección<br>del mapa para ver<br>sus colonias registradas</div>';
+  document.getElementById('calles-section').style.display = 'none';
+  document.getElementById('captura-link-wrap').style.display = 'none';
+}
+
+function applyFilter() {
+  const val = document.getElementById('seccion-filter').value;
+  if(val==='all') { return; }
+  const mun = document.getElementById('mun-filter').value;
+  if(mun === 'all') {
+    // buscar a que municipio pertenece esa seccion (puede haber ambigüedad si numero se repite entre municipios, tomar la primera coincidencia)
+    const sf = GEO.secciones.find(s=>s.sec==val);
+    if(sf) clickSec(parseInt(val), sf.mun);
+  } else {
+    clickSec(parseInt(val), parseInt(mun));
+  }
+}
+
+function resetFilter() {
+  document.getElementById('mun-filter').value = 'all';
+  onMunChange();
+}
+
+poblarSelects();
+setTimeout(initMap, 150);
+</script>
+</body>
+</html>

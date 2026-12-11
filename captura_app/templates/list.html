@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sección {{ seccion }} — {{ app_title }}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0b0e17; --surface:#131724; --card:#1a2035; --border:#252d42;
+    --text:#e8ecf5; --muted:#7a8399; --dd:#ff5a3c;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; }
+  header {
+    background:linear-gradient(135deg,#0d1220,#131724); border-bottom:1px solid var(--border);
+    padding:16px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .header-left { display:flex; align-items:center; gap:14px; }
+  .logo-mark {
+    width:40px; height:40px; border-radius:9px;
+    background:linear-gradient(135deg, var(--dd), #ff8a3c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; color:#0b0e17; font-size:15px; flex-shrink:0;
+  }
+  header h1 { font-family:'Syne',sans-serif; font-size:15px; }
+  header p { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:2px; }
+  .nav-link {
+    font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-decoration:none;
+    border:1px solid var(--border); padding:7px 13px; border-radius:8px; margin-left:8px;
+  }
+  .nav-link:hover { border-color:var(--dd); color:var(--dd); }
+  .main { max-width:900px; margin:0 auto; padding:26px 20px 60px 20px; }
+  .summary {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .summary .n { font-family:'Syne',sans-serif; font-size:24px; font-weight:700; }
+  .summary .lbl { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase; }
+  .reg-card {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-bottom:12px; display:flex; gap:14px;
+  }
+  .reg-photos { display:flex; gap:6px; flex-shrink:0; }
+  .reg-photos img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid var(--border); }
+  .reg-photos .no-photo {
+    width:64px; height:44px; border-radius:6px; border:1px dashed var(--border);
+    display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--muted);
+    font-family:'DM Mono',monospace; text-align:center;
+  }
+  .reg-info { flex:1; min-width:0; }
+  .reg-info .nombre { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:4px; }
+  .reg-info .detail { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; line-height:1.7; }
+  .empty { text-align:center; padding:60px 20px; color:var(--muted); font-family:'DM Mono',monospace; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <div class="logo-mark">DD</div>
+    <div>
+      <h1>Sección {{ seccion }} · {{ municipio_nombre }}</h1>
+      <p>STACK DIGITAL DE AFILIADOS CAPTURADOS</p>
+    </div>
+  </div>
+  <div>
+    <a class="nav-link" href="/?municipio={{ municipio }}&seccion={{ seccion }}">+ Nueva captura ↦</a>
+    <a class="nav-link" href="/logout">Cerrar sesión</a>
+  </div>
+</header>
+
+<div class="main">
+  <div class="summary">
+    <div>
+      <div class="n">{{ total }}</div>
+      <div class="lbl">Afiliados capturados en esta sección</div>
+    </div>
+  </div>
+
+  {% if registros %}
+    {% for r in registros %}
+    <div class="reg-card">
+      <div class="reg-photos">
+        {% if r.foto_frente_b64 %}<img src="{{ r.foto_frente_b64 }}" alt="frente">{% else %}<div class="no-photo">Sin<br>foto</div>{% endif %}
+        {% if r.foto_reverso_b64 %}<img src="{{ r.foto_reverso_b64 }}" alt="reverso">{% endif %}
+      </div>
+      <div class="reg-info">
+        <div class="nombre">{{ r.nombre }} {{ r.apellidos }}</div>
+        <div class="detail">
+          CURP: {{ r.curp or '—' }} · Clave: {{ r.clave_elector or '—' }}<br>
+          {{ r.sexo == 'H' and 'Hombre' or 'Mujer' }} · Nac. {{ r.fecha_nacimiento or '—' }}<br>
+          {{ r.direccion or '—' }}<br>
+          Capturado: {{ r.fecha_captura[:16].replace('T',' ') if r.fecha_captura else '—' }}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">Todavía no hay capturas en esta sección.<br>Usa "+ Nueva captura" para empezar.</div>
+  {% endif %}
+</div>
+</body>
+</html>
