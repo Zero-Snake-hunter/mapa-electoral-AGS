@@ -5,7 +5,7 @@ Etapa 5 - Integrar capas y generar los HTML finales autocontenidos.
 2. Incrusta el JSON en la plantilla (marcador __GEO_JSON__) -> un solo .html
    sin backend, listo para publicar en cualquier hosting estático.
 
-Salida: mapas/mapa_electoral_aguascalientes_capital.html  y  ..._estado.html
+Salida: docs/mapas/mapa_electoral_aguascalientes_capital.html  y  ..._estado.html
 """
 import sys
 from pathlib import Path
@@ -17,8 +17,8 @@ import json
 from comun import ROOT, SALIDA
 
 PLANTILLAS = ROOT / "plantillas"
-MAPAS = ROOT / "mapas"
-MAPAS.mkdir(exist_ok=True)
+MAPAS = ROOT / "docs" / "mapas"
+MAPAS.mkdir(parents=True, exist_ok=True)
 
 calles = json.loads((SALIDA / "calles_por_seccion.json").read_text(encoding="utf-8"))
 

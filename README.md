@@ -6,8 +6,8 @@ Este repositorio contiene tres cosas que trabajan juntas:
 
 | Pieza | Qué es | Dónde vive |
 |---|---|---|
-| **Mapa del municipio de Aguascalientes** | 552 secciones electorales clicables, con colonias, avenidas y calles colindantes | `mapas/mapa_electoral_aguascalientes_capital.html` |
-| **Mapa del estado de Aguascalientes** | 736 secciones, 11 municipios, selector municipio → sección | `mapas/mapa_electoral_aguascalientes_estado.html` |
+| **Mapa del municipio de Aguascalientes** | 552 secciones electorales clicables, con colonias, avenidas y calles colindantes | `docs/mapas/mapa_electoral_aguascalientes_capital.html` |
+| **Mapa del estado de Aguascalientes** | 736 secciones, 11 municipios, selector municipio → sección | `docs/mapas/mapa_electoral_aguascalientes_estado.html` |
 | **App de captura de afiliados** | Backend privado (login) para capturar credenciales de elector por sección | `captura_app/` |
 
 Los mapas son **archivos HTML autocontenidos** (sin backend): se abren con doble clic o se suben a cualquier hosting estático. La app de captura es un servicio aparte, porque maneja datos personales.
@@ -18,7 +18,8 @@ Los mapas son **archivos HTML autocontenidos** (sin backend): se abren con doble
 
 ```
 mapa-electoral-AGS/
-├── mapas/                  HTML finales (generados por el pipeline)
+├── docs/                   Sitio publicado en GitHub Pages (index, mapas/, demo/)
+│   └── mapas/              HTML finales (generados por el pipeline)
 ├── plantillas/             HTML + CSS + JS de cada mapa, con el marcador __GEO_JSON__
 ├── pipeline/               Scripts que convierten el shapefile del INE en los mapas
 │   ├── 00_extraer_capas.py
@@ -128,7 +129,7 @@ python3 -I pipeline/04_calles_colindantes.py
 python3 -I pipeline/05_ensamblar_html.py
 ```
 
-Los HTML quedan en `mapas/`. Regenerarlos desde el zip original produce archivos **idénticos byte a byte** a los publicados (verificado al armar este repositorio).
+Los HTML quedan en `docs/mapas/`. Regenerarlos desde el zip original produce archivos **idénticos byte a byte** a los publicados (verificado al armar este repositorio).
 
 Para cambiar el diseño o la lógica de un mapa se edita la plantilla en `plantillas/` y se corre la etapa 5. El GeoJSON no hace falta regenerarlo.
 
