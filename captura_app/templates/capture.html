@@ -67,7 +67,7 @@
     width:100%;
   }
   input:focus, select:focus { outline:none; border-color:var(--dd); }
-  input:invalid:not(:placeholder-shown) { border-color:var(--err); }
+  input:user-invalid, select:user-invalid { border-color:var(--err); }
   select { cursor:pointer; }
   .file-drop {
     border:1.5px dashed var(--border); border-radius:10px; padding:16px; text-align:center;
@@ -178,7 +178,7 @@
         </div>
         <div class="field">
           <label>Fecha de nacimiento<span class="req">*</span></label>
-          <input type="date" name="fecha_nacimiento" required>
+          <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" required min="1900-01-01">
         </div>
       </div>
       <div class="field-row">
@@ -190,11 +190,11 @@
       <div class="field-row">
         <div class="field">
           <label>CURP<span class="req">*</span></label>
-          <input type="text" name="curp" id="curp" required maxlength="18" style="text-transform:uppercase" autocomplete="off">
+          <input type="text" name="curp" id="curp" required minlength="18" maxlength="18" pattern="[A-Za-z0-9]{18}" title="La CURP tiene 18 caracteres (letras y números)" style="text-transform:uppercase" autocomplete="off">
         </div>
         <div class="field">
           <label>Clave de elector<span class="req">*</span></label>
-          <input type="text" name="clave_elector" id="clave_elector" required maxlength="18" style="text-transform:uppercase" autocomplete="off">
+          <input type="text" name="clave_elector" id="clave_elector" required minlength="18" maxlength="18" pattern="[A-Za-z0-9]{18}" title="La clave de elector tiene 18 caracteres (letras y números)" style="text-transform:uppercase" autocomplete="off">
           <div class="dup-warning" id="dup-warning">⚠ Ya existe una captura con este dato</div>
         </div>
       </div>
@@ -258,6 +258,7 @@ function mostrarNombre(input, targetId) {
 
 // Al cargar: si ya había municipio preseleccionado (tras guardar), poblar secciones
 window.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('fecha_nacimiento').max = new Date().toISOString().slice(0,10);
   if(document.getElementById('sel-municipio').value) filtrarSecciones();
 
   // Chequeo en vivo de duplicado por clave de elector (sin recargar la página)

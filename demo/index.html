@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo · Captura de Afiliados — Distrito Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0b0e17; --surface:#131724; --card:#1a2035; --border:#252d42;
+    --text:#e8ecf5; --muted:#7a8399; --dd:#ff5a3c; --dd-dim:rgba(255,90,60,.14);
+    --ok:#3bb273; --warn:#e8c547; --err:#e84855;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; min-height:100vh; }
+  .ribbon {
+    background:linear-gradient(90deg, var(--dd), #ff8a3c); color:#0b0e17; text-align:center;
+    padding:7px 10px; font-family:'DM Mono',monospace; font-size:11px; font-weight:700;
+    letter-spacing:1.1px; text-transform:uppercase;
+  }
+  .logo-mark {
+    width:40px; height:40px; border-radius:9px; flex-shrink:0;
+    background:linear-gradient(135deg, var(--dd), #ff8a3c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; color:#0b0e17; font-size:15px;
+  }
+  /* LOGIN */
+  #login-view { display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 32px); padding:20px; }
+  .login-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:34px 30px; width:340px; max-width:100%; }
+  .login-box .logo-mark { width:48px; height:48px; margin:0 auto 16px auto; font-size:17px; }
+  .login-box h1 { font-family:'Syne',sans-serif; font-size:15px; text-align:center; margin-bottom:6px; }
+  .login-box .sub { text-align:center; font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; margin-bottom:22px; letter-spacing:.5px; }
+  .login-box .hint { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; margin:-6px 0 16px 0; line-height:1.6; }
+  /* HEADER */
+  header {
+    background:linear-gradient(135deg,#0d1220,#131724); border-bottom:1px solid var(--border);
+    padding:14px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .header-left { display:flex; align-items:center; gap:14px; }
+  header h1 { font-family:'Syne',sans-serif; font-size:15px; }
+  header p { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:2px; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; }
+  .nav-btn {
+    font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; background:transparent;
+    border:1px solid var(--border); padding:8px 14px; border-radius:8px; cursor:pointer;
+  }
+  .nav-btn:hover, .nav-btn.on { border-color:var(--dd); color:var(--dd); }
+  /* LAYOUT */
+  .main { max-width:760px; margin:0 auto; padding:24px 20px 60px 20px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; }
+  .card h2 { font-family:'Syne',sans-serif; font-size:15px; margin-bottom:4px; }
+  .card .desc { font-size:12px; color:var(--muted); margin-bottom:18px; }
+  .demo-tip {
+    background:rgba(77,157,224,.08); border:1px solid rgba(77,157,224,.3); color:#9fc4e8;
+    border-radius:10px; padding:11px 14px; font-size:12px; line-height:1.7; margin-bottom:18px;
+  }
+  .demo-tip code { font-family:'DM Mono',monospace; color:#fff; background:rgba(255,255,255,.07); padding:1px 6px; border-radius:4px; }
+  .msg { padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:18px; line-height:1.6; }
+  .msg.ok { background:rgba(59,178,115,.1); border:1px solid rgba(59,178,115,.35); color:#7fe0ab; }
+  .msg.err { background:rgba(232,72,85,.1); border:1px solid rgba(232,72,85,.35); color:#ff8f96; }
+  .msg.dup { background:rgba(232,197,71,.1); border:1px solid rgba(232,197,71,.4); color:#f0d878; }
+  .msg.dup b { color:#fff; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field.full { grid-column:1 / -1; }
+  label { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:1px; }
+  label .req { color:var(--dd); margin-left:3px; }
+  input[type=text], input[type=date], input[type=password], select {
+    background:#0d1220; border:1px solid var(--border); color:var(--text);
+    padding:10px 12px; border-radius:8px; font-size:13px; font-family:'DM Sans',sans-serif; width:100%;
+  }
+  input:focus, select:focus { outline:none; border-color:var(--dd); }
+  input:user-invalid, select:user-invalid { border-color:var(--err); }
+  select { cursor:pointer; }
+  .upper { text-transform:uppercase; }
+  .divider { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:2px; color:var(--muted); display:flex; align-items:center; gap:12px; margin:22px 0 14px 0; }
+  .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+  .opt-tag { font-size:9px; color:var(--muted); background:var(--surface); border-radius:5px; padding:1px 6px; margin-left:6px; }
+  .file-drop { border:1.5px dashed var(--border); border-radius:10px; padding:16px; text-align:center; background:#0d1220; cursor:pointer; transition:border-color .15s; }
+  .file-drop:hover { border-color:var(--dd); }
+  .file-drop input { display:none; }
+  .fd-label { font-size:12px; color:var(--muted); font-family:'DM Mono',monospace; }
+  .fd-name { font-size:12px; color:var(--dd); margin-top:6px; word-break:break-all; }
+  .dup-warning { font-size:11px; color:var(--warn); font-family:'DM Mono',monospace; margin-top:4px; }
+  .btn {
+    width:100%; margin-top:20px; background:linear-gradient(135deg, var(--dd), #ff8a3c); border:none;
+    color:#0b0e17; font-weight:700; padding:13px; border-radius:9px; cursor:pointer; font-size:14px; font-family:'DM Sans',sans-serif;
+  }
+  .login-box .btn { margin-top:4px; }
+  .btn:hover { filter:brightness(1.05); }
+  .foot-note { text-align:center; font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:18px; opacity:.7; line-height:1.8; }
+  /* LISTADO */
+  .summary { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0; }
+  .summary .n { font-family:'Syne',sans-serif; font-size:24px; font-weight:700; }
+  .summary .lbl { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase; }
+  .reg-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; display:flex; gap:14px; }
+  .reg-photo { width:64px; height:44px; border-radius:6px; border:1px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--muted); font-family:'DM Mono',monospace; text-align:center; flex-shrink:0; }
+  .reg-photo.has { border-style:solid; border-color:rgba(255,90,60,.5); color:var(--dd); }
+  .reg-info { flex:1; min-width:0; }
+  .reg-info .nombre { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:4px; }
+  .reg-info .detail { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; line-height:1.7; word-break:break-word; }
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); font-family:'DM Mono',monospace; font-size:13px; line-height:1.8; }
+  @media (max-width:640px) {
+    .field-row { grid-template-columns:1fr; }
+    header { padding:14px 16px; }
+    .main { padding:18px 12px 50px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ribbon">⬤ Demo · datos de ejemplo — no se guarda ni se envía nada (se borra al recargar)</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-view">
+  <div class="login-box">
+    <div class="logo-mark">DD</div>
+    <h1>Distrito Digital · Captura de Afiliados</h1>
+    <div class="sub">ACCESO RESTRINGIDO · USO EXCLUSIVO INTERNO</div>
+    <form id="login-form">
+      <label for="pw">Contraseña</label>
+      <input type="password" id="pw" autocomplete="off" style="margin:8px 0 14px 0;">
+      <div class="hint">En esta demo cualquier contraseña funciona, o puedes dejarla vacía. En la app real se pide la contraseña del equipo.</div>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header>
+    <div class="header-left">
+      <div class="logo-mark">DD</div>
+      <div>
+        <h1>Distrito Digital · Captura de Afiliados</h1>
+        <p id="hdr-sub">CAPTURA MANUAL · DEMO</p>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn on" id="nav-captura" type="button">+ Captura</button>
+      <button class="nav-btn" id="nav-listado" type="button">Listado por sección</button>
+      <button class="nav-btn" id="nav-salir" type="button">Cerrar sesión ↦</button>
+    </nav>
+  </header>
+
+  <div class="main">
+
+    <!-- ---- CAPTURA ---- -->
+    <div class="card" id="view-captura">
+      <h2>Captura de afiliado</h2>
+      <div class="desc">Todos los campos son obligatorios excepto las fotos de la credencial.</div>
+
+      <div class="demo-tip">
+        <b>Para probarla:</b> llena el formulario con datos inventados y guarda. Para ver el aviso de duplicado, captura la clave
+        <code>EJPRAN90051001M100</code> (ya existe en la sección 57 de Aguascalientes).
+      </div>
+
+      <div id="msg" hidden></div>
+
+      <form id="captura-form">
+        <div class="divider">Ubicación electoral</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="sel-municipio">Municipio<span class="req">*</span></label>
+            <select name="municipio" id="sel-municipio" required></select>
+          </div>
+          <div class="field">
+            <label for="sel-seccion">Sección<span class="req">*</span></label>
+            <select name="seccion" id="sel-seccion" required></select>
+          </div>
+        </div>
+
+        <div class="divider">Datos personales (según credencial)</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="nombre">Nombre(s)<span class="req">*</span></label>
+            <input type="text" name="nombre" id="nombre" required autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="apellidos">Apellidos<span class="req">*</span></label>
+            <input type="text" name="apellidos" id="apellidos" required autocomplete="off">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="sexo">Sexo<span class="req">*</span></label>
+            <select name="sexo" id="sexo" required>
+              <option value="">— Selecciona —</option>
+              <option value="H">Hombre</option>
+              <option value="M">Mujer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fecha_nacimiento">Fecha de nacimiento<span class="req">*</span></label>
+            <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" required min="1900-01-01">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field full">
+            <label for="direccion">Domicilio<span class="req">*</span></label>
+            <input type="text" name="direccion" id="direccion" required autocomplete="off">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="curp">CURP<span class="req">*</span></label>
+            <input type="text" name="curp" id="curp" class="upper" required minlength="18" maxlength="18"
+                   pattern="[A-Za-z0-9]{18}" title="La CURP tiene 18 caracteres (letras y números)" autocomplete="off">
+            <div class="dup-warning" id="dup-curp" hidden></div>
+          </div>
+          <div class="field">
+            <label for="clave_elector">Clave de elector<span class="req">*</span></label>
+            <input type="text" name="clave_elector" id="clave_elector" class="upper" required minlength="18" maxlength="18"
+                   pattern="[A-Za-z0-9]{18}" title="La clave de elector tiene 18 caracteres (letras y números)" autocomplete="off">
+            <div class="dup-warning" id="dup-clave" hidden></div>
+          </div>
+        </div>
+
+        <div class="divider">Fotografía de la credencial <span class="opt-tag">OPCIONAL</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label>Foto — Frente</label>
+            <div class="file-drop" data-file="foto_frente">
+              <input type="file" id="foto_frente" accept="image/*">
+              <div class="fd-label">📷 Tomar foto o subir archivo</div>
+              <div class="fd-name" id="nombre-frente"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Foto — Reverso</label>
+            <div class="file-drop" data-file="foto_reverso">
+              <input type="file" id="foto_reverso" accept="image/*">
+              <div class="fd-label">📷 Tomar foto o subir archivo</div>
+              <div class="fd-name" id="nombre-reverso"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Guardar captura</button>
+      </form>
+
+      <div class="foot-note">Distrito Digital · Demo con datos de ejemplo · En la app real los datos se guardan en una base privada</div>
+    </div>
+
+    <!-- ---- LISTADO ---- -->
+    <div class="card" id="view-listado" hidden>
+      <h2>Stack digital por sección</h2>
+      <div class="desc">La versión digital de las carpetas físicas: todo lo capturado en una sección.</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="lst-municipio">Municipio</label>
+          <select id="lst-municipio"></select>
+        </div>
+        <div class="field">
+          <label for="lst-seccion">Sección</label>
+          <select id="lst-seccion"></select>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="n" id="lst-total">0</div>
+        <div class="lbl" id="lst-lbl">Afiliados capturados en esta sección</div>
+      </div>
+      <div id="lst-items"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const REF = {"secciones":[{"sec":338,"mun":2},{"sec":339,"mun":2},{"sec":340,"mun":2},{"sec":341,"mun":2},{"sec":342,"mun":2},{"sec":568,"mun":1},{"sec":343,"mun":2},{"sec":344,"mun":2},{"sec":355,"mun":3},{"sec":345,"mun":2},{"sec":347,"mun":2},{"sec":348,"mun":2},{"sec":237,"mun":1},{"sec":346,"mun":2},{"sec":349,"mun":2},{"sec":350,"mun":2},{"sec":453,"mun":8},{"sec":351,"mun":2},{"sec":352,"mun":2},{"sec":353,"mun":2},{"sec":354,"mun":2},{"sec":722,"mun":5},{"sec":356,"mun":3},{"sec":357,"mun":3},{"sec":358,"mun":3},{"sec":359,"mun":3},{"sec":360,"mun":3},{"sec":361,"mun":3},{"sec":362,"mun":3},{"sec":363,"mun":3},{"sec":364,"mun":3},{"sec":365,"mun":3},{"sec":366,"mun":3},{"sec":569,"mun":1},{"sec":367,"mun":3},{"sec":375,"mun":3},{"sec":437,"mun":7},{"sec":369,"mun":3},{"sec":370,"mun":3},{"sec":438,"mun":7},{"sec":570,"mun":1},{"sec":371,"mun":3},{"sec":372,"mun":3},{"sec":373,"mun":3},{"sec":374,"mun":3},{"sec":571,"mun":1},{"sec":376,"mun":3},{"sec":377,"mun":3},{"sec":378,"mun":3},{"sec":381,"mun":3},{"sec":382,"mun":3},{"sec":517,"mun":1},{"sec":379,"mun":3},{"sec":380,"mun":3},{"sec":723,"mun":5},{"sec":724,"mun":5},{"sec":383,"mun":3},{"sec":385,"mun":3},{"sec":388,"mun":4},{"sec":384,"mun":3},{"sec":84,"mun":1},{"sec":9,"mun":1},{"sec":386,"mun":3},{"sec":387,"mun":4},{"sec":439,"mun":7},{"sec":94,"mun":1},{"sec":389,"mun":4},{"sec":391,"mun":4},{"sec":95,"mun":1},{"sec":518,"mun":1},{"sec":390,"mun":4},{"sec":395,"mun":5},{"sec":128,"mun":1},{"sec":392,"mun":5},{"sec":393,"mun":5},{"sec":394,"mun":5},{"sec":129,"mun":1},{"sec":396,"mun":5},{"sec":398,"mun":5},{"sec":400,"mun":5},{"sec":440,"mun":7},{"sec":399,"mun":5},{"sec":519,"mun":1},{"sec":402,"mun":5},{"sec":403,"mun":5},{"sec":404,"mun":10},{"sec":414,"mun":5},{"sec":406,"mun":5},{"sec":407,"mun":5},{"sec":415,"mun":6},{"sec":130,"mun":1},{"sec":408,"mun":5},{"sec":409,"mun":5},{"sec":412,"mun":5},{"sec":422,"mun":6},{"sec":423,"mun":6},{"sec":424,"mun":6},{"sec":410,"mun":5},{"sec":425,"mun":6},{"sec":441,"mun":7},{"sec":411,"mun":5},{"sec":442,"mun":7},{"sec":131,"mun":1},{"sec":238,"mun":1},{"sec":416,"mun":6},{"sec":417,"mun":6},{"sec":418,"mun":6},{"sec":419,"mun":6},{"sec":420,"mun":6},{"sec":421,"mun":6},{"sec":426,"mun":6},{"sec":427,"mun":6},{"sec":433,"mun":7},{"sec":434,"mun":7},{"sec":428,"mun":6},{"sec":429,"mun":6},{"sec":435,"mun":7},{"sec":443,"mun":7},{"sec":430,"mun":6},{"sec":431,"mun":7},{"sec":432,"mun":7},{"sec":132,"mun":1},{"sec":444,"mun":7},{"sec":445,"mun":7},{"sec":446,"mun":7},{"sec":447,"mun":7},{"sec":502,"mun":1},{"sec":448,"mun":7},{"sec":503,"mun":1},{"sec":449,"mun":7},{"sec":450,"mun":7},{"sec":451,"mun":7},{"sec":452,"mun":8},{"sec":504,"mun":1},{"sec":454,"mun":8},{"sec":455,"mun":8},{"sec":456,"mun":8},{"sec":457,"mun":8},{"sec":458,"mun":8},{"sec":460,"mun":9},{"sec":461,"mun":9},{"sec":463,"mun":9},{"sec":96,"mun":1},{"sec":462,"mun":9},{"sec":469,"mun":9},{"sec":109,"mun":1},{"sec":505,"mun":1},{"sec":464,"mun":9},{"sec":465,"mun":9},{"sec":470,"mun":10},{"sec":466,"mun":9},{"sec":471,"mun":10},{"sec":506,"mun":1},{"sec":467,"mun":9},{"sec":468,"mun":9},{"sec":472,"mun":10},{"sec":474,"mun":10},{"sec":475,"mun":10},{"sec":479,"mun":11},{"sec":476,"mun":10},{"sec":477,"mun":10},{"sec":480,"mun":11},{"sec":481,"mun":11},{"sec":482,"mun":11},{"sec":688,"mun":5},{"sec":239,"mun":1},{"sec":483,"mun":11},{"sec":484,"mun":11},{"sec":485,"mun":11},{"sec":507,"mun":1},{"sec":486,"mun":11},{"sec":488,"mun":6},{"sec":632,"mun":7},{"sec":633,"mun":7},{"sec":634,"mun":7},{"sec":689,"mun":5},{"sec":652,"mun":5},{"sec":653,"mun":5},{"sec":654,"mun":10},{"sec":655,"mun":10},{"sec":656,"mun":10},{"sec":508,"mun":1},{"sec":657,"mun":10},{"sec":658,"mun":10},{"sec":659,"mun":10},{"sec":660,"mun":10},{"sec":690,"mun":5},{"sec":520,"mun":1},{"sec":661,"mun":10},{"sec":684,"mun":5},{"sec":685,"mun":5},{"sec":686,"mun":5},{"sec":687,"mun":5},{"sec":721,"mun":5},{"sec":691,"mun":5},{"sec":710,"mun":5},{"sec":711,"mun":5},{"sec":712,"mun":5},{"sec":713,"mun":5},{"sec":714,"mun":5},{"sec":715,"mun":5},{"sec":716,"mun":5},{"sec":717,"mun":5},{"sec":718,"mun":5},{"sec":719,"mun":5},{"sec":720,"mun":5},{"sec":521,"mun":1},{"sec":725,"mun":10},{"sec":726,"mun":10},{"sec":727,"mun":10},{"sec":728,"mun":10},{"sec":729,"mun":10},{"sec":730,"mun":10},{"sec":731,"mun":10},{"sec":64,"mun":1},{"sec":68,"mun":1},{"sec":69,"mun":1},{"sec":70,"mun":1},{"sec":78,"mun":1},{"sec":85,"mun":1},{"sec":87,"mun":1},{"sec":88,"mun":1},{"sec":89,"mun":1},{"sec":90,"mun":1},{"sec":91,"mun":1},{"sec":92,"mun":1},{"sec":93,"mun":1},{"sec":97,"mun":1},{"sec":99,"mun":1},{"sec":100,"mun":1},{"sec":101,"mun":1},{"sec":102,"mun":1},{"sec":103,"mun":1},{"sec":104,"mun":1},{"sec":105,"mun":1},{"sec":106,"mun":1},{"sec":107,"mun":1},{"sec":108,"mun":1},{"sec":110,"mun":1},{"sec":111,"mun":1},{"sec":112,"mun":1},{"sec":113,"mun":1},{"sec":114,"mun":1},{"sec":115,"mun":1},{"sec":117,"mun":1},{"sec":118,"mun":1},{"sec":560,"mun":1},{"sec":119,"mun":1},{"sec":120,"mun":1},{"sec":121,"mun":1},{"sec":122,"mun":1},{"sec":123,"mun":1},{"sec":124,"mun":1},{"sec":125,"mun":1},{"sec":126,"mun":1},{"sec":127,"mun":1},{"sec":561,"mun":1},{"sec":133,"mun":1},{"sec":134,"mun":1},{"sec":135,"mun":1},{"sec":136,"mun":1},{"sec":137,"mun":1},{"sec":138,"mun":1},{"sec":139,"mun":1},{"sec":140,"mun":1},{"sec":141,"mun":1},{"sec":142,"mun":1},{"sec":143,"mun":1},{"sec":144,"mun":1},{"sec":145,"mun":1},{"sec":146,"mun":1},{"sec":147,"mun":1},{"sec":148,"mun":1},{"sec":149,"mun":1},{"sec":150,"mun":1},{"sec":151,"mun":1},{"sec":152,"mun":1},{"sec":153,"mun":1},{"sec":154,"mun":1},{"sec":157,"mun":1},{"sec":158,"mun":1},{"sec":159,"mun":1},{"sec":160,"mun":1},{"sec":316,"mun":1},{"sec":491,"mun":1},{"sec":492,"mun":1},{"sec":562,"mun":1},{"sec":563,"mun":1},{"sec":317,"mun":1},{"sec":489,"mun":1},{"sec":490,"mun":1},{"sec":493,"mun":1},{"sec":494,"mun":1},{"sec":495,"mun":1},{"sec":496,"mun":1},{"sec":497,"mun":1},{"sec":498,"mun":1},{"sec":499,"mun":1},{"sec":500,"mun":1},{"sec":501,"mun":1},{"sec":564,"mun":1},{"sec":509,"mun":1},{"sec":510,"mun":1},{"sec":511,"mun":1},{"sec":512,"mun":1},{"sec":513,"mun":1},{"sec":530,"mun":1},{"sec":531,"mun":1},{"sec":532,"mun":1},{"sec":533,"mun":1},{"sec":534,"mun":1},{"sec":548,"mun":1},{"sec":565,"mun":1},{"sec":566,"mun":1},{"sec":549,"mun":1},{"sec":550,"mun":1},{"sec":551,"mun":1},{"sec":552,"mun":1},{"sec":553,"mun":1},{"sec":554,"mun":1},{"sec":555,"mun":1},{"sec":556,"mun":1},{"sec":557,"mun":1},{"sec":558,"mun":1},{"sec":559,"mun":1},{"sec":567,"mun":1},{"sec":573,"mun":1},{"sec":574,"mun":1},{"sec":575,"mun":1},{"sec":576,"mun":1},{"sec":522,"mun":1},{"sec":577,"mun":1},{"sec":578,"mun":1},{"sec":579,"mun":1},{"sec":580,"mun":1},{"sec":581,"mun":1},{"sec":582,"mun":1},{"sec":583,"mun":1},{"sec":584,"mun":1},{"sec":585,"mun":1},{"sec":586,"mun":1},{"sec":587,"mun":1},{"sec":588,"mun":1},{"sec":590,"mun":1},{"sec":591,"mun":1},{"sec":592,"mun":1},{"sec":593,"mun":1},{"sec":594,"mun":1},{"sec":601,"mun":1},{"sec":595,"mun":1},{"sec":596,"mun":1},{"sec":597,"mun":1},{"sec":598,"mun":1},{"sec":599,"mun":1},{"sec":600,"mun":1},{"sec":602,"mun":1},{"sec":603,"mun":1},{"sec":604,"mun":1},{"sec":605,"mun":1},{"sec":606,"mun":1},{"sec":607,"mun":1},{"sec":608,"mun":1},{"sec":609,"mun":1},{"sec":610,"mun":1},{"sec":611,"mun":1},{"sec":612,"mun":1},{"sec":613,"mun":1},{"sec":614,"mun":1},{"sec":615,"mun":1},{"sec":616,"mun":1},{"sec":617,"mun":1},{"sec":635,"mun":1},{"sec":636,"mun":1},{"sec":637,"mun":1},{"sec":638,"mun":1},{"sec":645,"mun":1},{"sec":639,"mun":1},{"sec":640,"mun":1},{"sec":641,"mun":1},{"sec":642,"mun":1},{"sec":643,"mun":1},{"sec":644,"mun":1},{"sec":10,"mun":1},{"sec":662,"mun":1},{"sec":663,"mun":1},{"sec":664,"mun":1},{"sec":665,"mun":1},{"sec":666,"mun":1},{"sec":667,"mun":1},{"sec":668,"mun":1},{"sec":669,"mun":1},{"sec":670,"mun":1},{"sec":692,"mun":1},{"sec":693,"mun":1},{"sec":694,"mun":1},{"sec":695,"mun":1},{"sec":696,"mun":1},{"sec":697,"mun":1},{"sec":39,"mun":1},{"sec":698,"mun":1},{"sec":699,"mun":1},{"sec":700,"mun":1},{"sec":701,"mun":1},{"sec":702,"mun":1},{"sec":703,"mun":1},{"sec":704,"mun":1},{"sec":709,"mun":1},{"sec":732,"mun":1},{"sec":705,"mun":1},{"sec":706,"mun":1},{"sec":707,"mun":1},{"sec":708,"mun":1},{"sec":733,"mun":1},{"sec":734,"mun":1},{"sec":735,"mun":1},{"sec":736,"mun":1},{"sec":737,"mun":1},{"sec":738,"mun":1},{"sec":739,"mun":1},{"sec":740,"mun":1},{"sec":741,"mun":1},{"sec":742,"mun":1},{"sec":743,"mun":1},{"sec":744,"mun":1},{"sec":745,"mun":1},{"sec":746,"mun":1},{"sec":747,"mun":1},{"sec":748,"mun":1},{"sec":749,"mun":1},{"sec":8,"mun":1},{"sec":1,"mun":1},{"sec":2,"mun":1},{"sec":3,"mun":1},{"sec":4,"mun":1},{"sec":5,"mun":1},{"sec":6,"mun":1},{"sec":7,"mun":1},{"sec":11,"mun":1},{"sec":12,"mun":1},{"sec":13,"mun":1},{"sec":14,"mun":1},{"sec":15,"mun":1},{"sec":16,"mun":1},{"sec":17,"mun":1},{"sec":18,"mun":1},{"sec":19,"mun":1},{"sec":20,"mun":1},{"sec":21,"mun":1},{"sec":22,"mun":1},{"sec":23,"mun":1},{"sec":24,"mun":1},{"sec":25,"mun":1},{"sec":26,"mun":1},{"sec":27,"mun":1},{"sec":28,"mun":1},{"sec":29,"mun":1},{"sec":30,"mun":1},{"sec":31,"mun":1},{"sec":32,"mun":1},{"sec":33,"mun":1},{"sec":34,"mun":1},{"sec":35,"mun":1},{"sec":36,"mun":1},{"sec":37,"mun":1},{"sec":38,"mun":1},{"sec":40,"mun":1},{"sec":42,"mun":1},{"sec":43,"mun":1},{"sec":44,"mun":1},{"sec":45,"mun":1},{"sec":46,"mun":1},{"sec":59,"mun":1},{"sec":47,"mun":1},{"sec":48,"mun":1},{"sec":49,"mun":1},{"sec":50,"mun":1},{"sec":51,"mun":1},{"sec":52,"mun":1},{"sec":53,"mun":1},{"sec":54,"mun":1},{"sec":55,"mun":1},{"sec":56,"mun":1},{"sec":57,"mun":1},{"sec":58,"mun":1},{"sec":60,"mun":1},{"sec":61,"mun":1},{"sec":62,"mun":1},{"sec":63,"mun":1},{"sec":65,"mun":1},{"sec":66,"mun":1},{"sec":67,"mun":1},{"sec":71,"mun":1},{"sec":72,"mun":1},{"sec":73,"mun":1},{"sec":74,"mun":1},{"sec":75,"mun":1},{"sec":76,"mun":1},{"sec":77,"mun":1},{"sec":79,"mun":1},{"sec":162,"mun":1},{"sec":163,"mun":1},{"sec":233,"mun":1},{"sec":164,"mun":1},{"sec":165,"mun":1},{"sec":167,"mun":1},{"sec":168,"mun":1},{"sec":169,"mun":1},{"sec":170,"mun":1},{"sec":171,"mun":1},{"sec":172,"mun":1},{"sec":173,"mun":1},{"sec":174,"mun":1},{"sec":175,"mun":1},{"sec":176,"mun":1},{"sec":234,"mun":1},{"sec":177,"mun":1},{"sec":178,"mun":1},{"sec":179,"mun":1},{"sec":180,"mun":1},{"sec":181,"mun":1},{"sec":182,"mun":1},{"sec":183,"mun":1},{"sec":184,"mun":1},{"sec":185,"mun":1},{"sec":186,"mun":1},{"sec":187,"mun":1},{"sec":188,"mun":1},{"sec":189,"mun":1},{"sec":190,"mun":1},{"sec":191,"mun":1},{"sec":192,"mun":1},{"sec":193,"mun":1},{"sec":194,"mun":1},{"sec":195,"mun":1},{"sec":196,"mun":1},{"sec":197,"mun":1},{"sec":198,"mun":1},{"sec":199,"mun":1},{"sec":235,"mun":1},{"sec":200,"mun":1},{"sec":201,"mun":1},{"sec":202,"mun":1},{"sec":203,"mun":1},{"sec":204,"mun":1},{"sec":205,"mun":1},{"sec":206,"mun":1},{"sec":207,"mun":1},{"sec":208,"mun":1},{"sec":209,"mun":1},{"sec":210,"mun":1},{"sec":211,"mun":1},{"sec":212,"mun":1},{"sec":213,"mun":1},{"sec":214,"mun":1},{"sec":215,"mun":1},{"sec":216,"mun":1},{"sec":217,"mun":1},{"sec":218,"mun":1},{"sec":219,"mun":1},{"sec":220,"mun":1},{"sec":236,"mun":1},{"sec":221,"mun":1},{"sec":222,"mun":1},{"sec":223,"mun":1},{"sec":224,"mun":1},{"sec":225,"mun":1},{"sec":226,"mun":1},{"sec":227,"mun":1},{"sec":228,"mun":1},{"sec":229,"mun":1},{"sec":230,"mun":1},{"sec":231,"mun":1},{"sec":232,"mun":1},{"sec":240,"mun":1},{"sec":241,"mun":1},{"sec":242,"mun":1},{"sec":243,"mun":1},{"sec":244,"mun":1},{"sec":245,"mun":1},{"sec":246,"mun":1},{"sec":247,"mun":1},{"sec":248,"mun":1},{"sec":249,"mun":1},{"sec":250,"mun":1},{"sec":251,"mun":1},{"sec":252,"mun":1},{"sec":253,"mun":1},{"sec":254,"mun":1},{"sec":255,"mun":1},{"sec":256,"mun":1},{"sec":257,"mun":1},{"sec":258,"mun":1},{"sec":259,"mun":1},{"sec":260,"mun":1},{"sec":261,"mun":1},{"sec":262,"mun":1},{"sec":263,"mun":1},{"sec":281,"mun":1},{"sec":264,"mun":1},{"sec":265,"mun":1},{"sec":266,"mun":1},{"sec":267,"mun":1},{"sec":268,"mun":1},{"sec":269,"mun":1},{"sec":271,"mun":1},{"sec":272,"mun":1},{"sec":273,"mun":1},{"sec":274,"mun":1},{"sec":275,"mun":1},{"sec":276,"mun":1},{"sec":277,"mun":1},{"sec":278,"mun":1},{"sec":279,"mun":1},{"sec":280,"mun":1},{"sec":282,"mun":1},{"sec":283,"mun":1},{"sec":284,"mun":1},{"sec":285,"mun":1},{"sec":286,"mun":1},{"sec":287,"mun":1},{"sec":288,"mun":1},{"sec":289,"mun":1},{"sec":313,"mun":1},{"sec":290,"mun":1},{"sec":291,"mun":1},{"sec":292,"mun":1},{"sec":293,"mun":1},{"sec":294,"mun":1},{"sec":295,"mun":1},{"sec":296,"mun":1},{"sec":297,"mun":1},{"sec":298,"mun":1},{"sec":299,"mun":1},{"sec":300,"mun":1},{"sec":523,"mun":1},{"sec":301,"mun":1},{"sec":302,"mun":1},{"sec":303,"mun":1},{"sec":304,"mun":1},{"sec":305,"mun":1},{"sec":306,"mun":1},{"sec":307,"mun":1},{"sec":308,"mun":1},{"sec":309,"mun":1},{"sec":310,"mun":1},{"sec":311,"mun":1},{"sec":312,"mun":1},{"sec":314,"mun":1},{"sec":315,"mun":1},{"sec":332,"mun":1},{"sec":528,"mun":1},{"sec":320,"mun":1},{"sec":321,"mun":1},{"sec":324,"mun":1},{"sec":333,"mun":1},{"sec":524,"mun":1},{"sec":525,"mun":1},{"sec":526,"mun":1},{"sec":527,"mun":1},{"sec":327,"mun":1},{"sec":515,"mun":1},{"sec":328,"mun":1},{"sec":329,"mun":1},{"sec":330,"mun":1},{"sec":529,"mun":1},{"sec":334,"mun":1},{"sec":335,"mun":1},{"sec":516,"mun":1},{"sec":336,"mun":1},{"sec":337,"mun":1},{"sec":514,"mun":1},{"sec":535,"mun":1},{"sec":536,"mun":1},{"sec":537,"mun":1},{"sec":538,"mun":1},{"sec":539,"mun":1},{"sec":540,"mun":1},{"sec":541,"mun":1},{"sec":542,"mun":1},{"sec":543,"mun":1},{"sec":544,"mun":1},{"sec":545,"mun":1},{"sec":546,"mun":1},{"sec":547,"mun":1},{"sec":618,"mun":1},{"sec":619,"mun":1},{"sec":620,"mun":1},{"sec":621,"mun":1},{"sec":622,"mun":1},{"sec":626,"mun":1},{"sec":627,"mun":1},{"sec":623,"mun":1},{"sec":624,"mun":1},{"sec":625,"mun":1},{"sec":628,"mun":1},{"sec":629,"mun":1},{"sec":630,"mun":1},{"sec":631,"mun":1},{"sec":646,"mun":1},{"sec":647,"mun":1},{"sec":648,"mun":1},{"sec":649,"mun":1},{"sec":650,"mun":1},{"sec":651,"mun":1},{"sec":671,"mun":1},{"sec":672,"mun":1},{"sec":673,"mun":1},{"sec":756,"mun":1},{"sec":674,"mun":1},{"sec":675,"mun":1},{"sec":676,"mun":1},{"sec":677,"mun":1},{"sec":678,"mun":1},{"sec":757,"mun":1},{"sec":679,"mun":1},{"sec":680,"mun":1},{"sec":767,"mun":1},{"sec":681,"mun":1},{"sec":758,"mun":1},{"sec":682,"mun":1},{"sec":683,"mun":1},{"sec":759,"mun":1},{"sec":760,"mun":1},{"sec":750,"mun":1},{"sec":751,"mun":1},{"sec":752,"mun":1},{"sec":753,"mun":1},{"sec":754,"mun":1},{"sec":755,"mun":1},{"sec":761,"mun":1},{"sec":762,"mun":1},{"sec":763,"mun":1},{"sec":764,"mun":1},{"sec":765,"mun":1},{"sec":766,"mun":1},{"sec":768,"mun":1}],"municipios":{"1":"AGUASCALIENTES","2":"ASIENTOS","3":"CALVILLO","4":"COSIO","11":"EL LLANO","5":"JESUS MARIA","6":"PABELLON DE ARTEAGA","7":"RINCON DE ROMOS","10":"SAN FRANCISCO DE LOS ROMO","8":"SAN JOSE DE GRACIA","9":"TEPEZALA"}};
+const MUN = REF.municipios;                 // {"1": "AGUASCALIENTES", ...}
+const SEC_POR_MUN = {};
+REF.secciones.forEach(s => { (SEC_POR_MUN[s.mun] = SEC_POR_MUN[s.mun] || []).push(s.sec); });
+Object.keys(SEC_POR_MUN).forEach(k => SEC_POR_MUN[k].sort((a, b) => a - b));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Datos 100% inventados, solo en memoria
+const registros = [
+  {nombre:'Ana', apellidos:'Ejemplo Prueba', sexo:'M', nac:'1990-05-10', dir:'Calle Ficticia 123, Col. Demo',
+   curp:'EEPA900510MASXXX01', clave:'EJPRAN90051001M100', mun:1, sec:57, foto:false, ts:'2026-12-11 10:00'},
+  {nombre:'Luis', apellidos:'Demo Muestra', sexo:'H', nac:'1985-11-20', dir:'Av. Inventada 45, Col. Ejemplo',
+   curp:'DEML851120HASXXX02', clave:'DMMSLS85112001H200', mun:1, sec:57, foto:true, ts:'2026-12-11 10:05'},
+  {nombre:'Rosa', apellidos:'Ficticia Ejemplo', sexo:'M', nac:'1978-03-02', dir:'Privada Imaginaria 8',
+   curp:'FIER780302MASXXX03', clave:'FCJMRS78030201M300', mun:1, sec:57, foto:false, ts:'2026-12-11 10:12'},
+];
+let ultimoMun = '1', ultimaSec = '57';
+
+/* ---------- Selects municipio / sección ---------- */
+function llenarMunicipios(sel, valor) {
+  sel.innerHTML = '<option value="">— Selecciona —</option>' +
+    Object.keys(MUN).map(Number).sort((a, b) => a - b)
+      .map(id => `<option value="${id}">${esc(MUN[id])}</option>`).join('');
+  sel.value = valor || '';
+}
+function llenarSecciones(munSel, secSel, valor) {
+  const m = munSel.value;
+  if (!m || !SEC_POR_MUN[m]) { secSel.innerHTML = '<option value="">— Elige municipio primero —</option>'; return; }
+  secSel.innerHTML = '<option value="">— Selecciona —</option>' +
+    SEC_POR_MUN[m].map(s => `<option value="${s}">Sección ${s}</option>`).join('');
+  secSel.value = valor ? String(valor) : '';
+}
+
+/* ---------- Navegación ---------- */
+function ver(vista) {
+  $('view-captura').hidden = vista !== 'captura';
+  $('view-listado').hidden = vista !== 'listado';
+  $('nav-captura').classList.toggle('on', vista === 'captura');
+  $('nav-listado').classList.toggle('on', vista === 'listado');
+  if (vista === 'listado') {
+    $('lst-municipio').value = ultimoMun;
+    llenarSecciones($('lst-municipio'), $('lst-seccion'), ultimaSec);
+    pintarListado();
+  }
+}
+$('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  $('login-view').hidden = true; $('app').hidden = false; ver('captura');
+});
+$('nav-captura').onclick = () => ver('captura');
+$('nav-listado').onclick = () => ver('listado');
+$('nav-salir').onclick = () => { $('app').hidden = true; $('login-view').hidden = false; $('pw').value = ''; };
+
+/* ---------- Formulario de captura ---------- */
+llenarMunicipios($('sel-municipio'), ultimoMun);
+llenarSecciones($('sel-municipio'), $('sel-seccion'), ultimaSec);
+$('sel-municipio').addEventListener('change', () => llenarSecciones($('sel-municipio'), $('sel-seccion'), ''));
+$('fecha_nacimiento').max = new Date().toISOString().slice(0, 10);
+
+// Mayúsculas reales (no solo visuales) en CURP y clave
+['curp', 'clave_elector'].forEach(id => {
+  $(id).addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); avisoDuplicado(); });
+});
+function buscarDuplicado(clave, curp) {
+  return registros.find(r => (clave && r.clave === clave) || (curp && r.curp === curp));
+}
+function avisoDuplicado() {
+  const clave = $('clave_elector').value.trim(), curp = $('curp').value.trim();
+  const dc = clave.length >= 5 ? registros.find(r => r.clave === clave) : null;
+  const dp = curp.length >= 5 ? registros.find(r => r.curp === curp) : null;
+  $('dup-clave').hidden = !dc;
+  if (dc) $('dup-clave').textContent = '⚠ Ya capturado: ' + dc.nombre + ' ' + dc.apellidos + ' (Sección ' + dc.sec + ')';
+  $('dup-curp').hidden = !dp;
+  if (dp) $('dup-curp').textContent = '⚠ Ya capturado: ' + dp.nombre + ' ' + dp.apellidos + ' (Sección ' + dp.sec + ')';
+}
+
+// Fotos (opcionales): solo se muestra el nombre del archivo, no se guarda nada
+document.querySelectorAll('.file-drop').forEach(box => {
+  const input = box.querySelector('input[type=file]');
+  const nombre = box.querySelector('.fd-name');
+  box.addEventListener('click', () => input.click());
+  input.addEventListener('click', e => e.stopPropagation());
+  input.addEventListener('change', () => { nombre.textContent = input.files.length ? input.files[0].name : ''; });
+});
+
+function mensaje(tipo, html) {
+  const m = $('msg'); m.className = 'msg ' + tipo; m.innerHTML = html; m.hidden = false;
+  m.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+$('captura-form').addEventListener('submit', e => {
+  e.preventDefault();                       // el navegador ya validó los campos obligatorios y formatos
+  const v = id => $(id).value.trim();
+  const clave = v('clave_elector').toUpperCase(), curp = v('curp').toUpperCase();
+
+  const dup = buscarDuplicado(clave, curp);
+  if (dup) {
+    mensaje('dup', '⚠ <b>Ya existe una captura con esa clave de elector / CURP:</b><br>' +
+      esc(dup.nombre + ' ' + dup.apellidos) + ' · Sección ' + dup.sec + ' (' + esc(MUN[dup.mun]) + ')<br>' +
+      'Capturado el ' + esc(dup.ts.slice(0, 10)) + '. No se guardó de nuevo para evitar duplicado.');
+    return;
+  }
+
+  const mun = v('sel-municipio'), sec = v('sel-seccion');
+  registros.unshift({
+    nombre: v('nombre'), apellidos: v('apellidos'), sexo: v('sexo'), nac: v('fecha_nacimiento'),
+    dir: v('direccion'), curp, clave, mun: Number(mun), sec: Number(sec),
+    foto: !!($('foto_frente').files.length || $('foto_reverso').files.length),
+    ts: new Date().toISOString().slice(0, 16).replace('T', ' '),
+  });
+  ultimoMun = mun; ultimaSec = sec;
+  mensaje('ok', '✓ Guardado correctamente: ' + esc(v('nombre') + ' ' + v('apellidos')) + ' · Sección ' + sec);
+
+  // Reinicia el formulario completo (así el navegador olvida el intento de envío y no marca
+  // en rojo los campos vacíos) y conserva municipio y sección para seguir capturando
+  $('captura-form').reset();
+  $('sel-municipio').value = mun;
+  llenarSecciones($('sel-municipio'), $('sel-seccion'), sec);
+  $('nombre-frente').textContent = ''; $('nombre-reverso').textContent = '';
+  $('dup-clave').hidden = true; $('dup-curp').hidden = true;
+  $('nombre').focus();
+});
+
+/* ---------- Listado por sección ---------- */
+llenarMunicipios($('lst-municipio'), '');
+$('lst-municipio').addEventListener('change', () => { llenarSecciones($('lst-municipio'), $('lst-seccion'), ''); pintarListado(); });
+$('lst-seccion').addEventListener('change', pintarListado);
+
+function pintarListado() {
+  const m = $('lst-municipio').value, s = $('lst-seccion').value;
+  const cont = $('lst-items');
+  if (!m || !s) {
+    $('lst-total').textContent = '—';
+    cont.innerHTML = '<div class="empty">Elige un municipio y una sección<br>para ver sus capturas.</div>';
+    return;
+  }
+  const lista = registros.filter(r => String(r.mun) === m && String(r.sec) === s);
+  $('lst-total').textContent = lista.length;
+  $('lst-lbl').textContent = 'Afiliados capturados en la sección ' + s + ' · ' + MUN[m];
+  if (!lista.length) {
+    cont.innerHTML = '<div class="empty">Todavía no hay capturas en esta sección.<br>Usa "+ Captura" para empezar.</div>';
+    return;
+  }
+  cont.innerHTML = lista.map(r => `
+    <div class="reg-card">
+      <div class="reg-photo ${r.foto ? 'has' : ''}">${r.foto ? '📷<br>con foto' : 'Sin<br>foto'}</div>
+      <div class="reg-info">
+        <div class="nombre">${esc(r.nombre + ' ' + r.apellidos)}</div>
+        <div class="detail">
+          CURP: ${esc(r.curp)} · Clave: ${esc(r.clave)}<br>
+          ${r.sexo === 'H' ? 'Hombre' : 'Mujer'} · Nac. ${esc(r.nac)}<br>
+          ${esc(r.dir)}<br>
+          Capturado: ${esc(r.ts)}
+        </div>
+      </div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
